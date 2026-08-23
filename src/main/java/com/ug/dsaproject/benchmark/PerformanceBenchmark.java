@@ -1,9 +1,3 @@
-package com.ug.dsaproject.benchmark;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Supplier;
-
 /**
  * OWNER: Anna Akuribire
  * ROLE: Performance Testing & Benchmarking Graphs
@@ -37,43 +31,184 @@ import java.util.function.Supplier;
  *  3. Coordinate with each module owner once their code compiles — you'll
  *     need to import their classes here as they land
  */
+package com.ug.dsaproject.benchmark;
+
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ug.dsaproject.algorithms.dijkstra.DijkstraShortestPath;
+import com.ug.dsaproject.algorithms.mst.CampusMST;
+import com.ug.dsaproject.datastructures.bst.LocationBST;
+import com.ug.dsaproject.datastructures.graph.CampusGraph;
+import com.ug.dsaproject.datastructures.linkedlist.RequestLinkedList;
+import com.ug.dsaproject.datastructures.priorityqueue.UrgentRequestHeap;
+import com.ug.dsaproject.datastructures.queue.RequestQueue;
+import com.ug.dsaproject.model.Location;
+import com.ug.dsaproject.model.Road;
+import com.ug.dsaproject.model.ServiceRequest;
+
+/**
+ * OWNER: Anna Akuribire
+ * ROLE: Performance Testing & Benchmarking Graphs
+ */
 public class PerformanceBenchmark {
 
-    public static class RunResult {
-        public final String label;
-        public final int inputSize;
-        public final long millis;
+    public static class BenchmarkResult {
+        String algorithmName;
+        int inputSize;
+        long minTimeMs;
+        long maxTimeMs;
+        double avgTimeMs;
 
-        public RunResult(String label, int inputSize, long millis) {
-            this.label = label;
+        public BenchmarkResult(String algorithmName, int inputSize, long minTimeMs, long maxTimeMs, double avgTimeMs) {
+            this.algorithmName = algorithmName;
             this.inputSize = inputSize;
-            this.millis = millis;
+            this.minTimeMs = minTimeMs;
+            this.maxTimeMs = maxTimeMs;
+            this.avgTimeMs = avgTimeMs;
         }
     }
 
-    /** Times a single run of the given code block, in milliseconds. */
-    public long time(Runnable operation) {
-        long start = System.nanoTime();
-        operation.run();
-        long end = System.nanoTime();
-        return (end - start) / 1_000_000;
+    private final List<BenchmarkResult> resultsList = new ArrayList<>();
+
+    public long time(Runnable task) {
+        long startTime = System.nanoTime();
+        task.run();
+        long endTime = System.nanoTime();
+        return (endTime - startTime) / 1_000_000; // Convert ns to ms
     }
 
-    /**
-     * Times N repetitions of the given operation, returns each run's time.
-     * Use this for the rubric's repeated-run requirement — single runs are
-     * too noisy to trust, especially for fast operations.
-     */
-    public List<RunResult> timeRuns(String label, int inputSize, int repetitions, Runnable operation) {
-        // TODO: implement — call time() `repetitions` times, collect into a list of RunResult
-        return new ArrayList<>();
+    public BenchmarkResult timeRuns(String algorithmName, int inputSize, int iterations, Runnable task) {
+        long minTime = Long.MAX_VALUE;
+        long maxTime = Long.MIN_VALUE;
+        long totalTime = 0;
+
+        // Warm-up run to bypass JIT compilation overhead
+        task.run();
+
+        for (int i = 0; i < iterations; i++) {
+            long duration = time(task);
+            if (duration < minTime) minTime = duration;
+            if (duration > maxTime) maxTime = duration;
+            totalTime += duration;
+        }
+
+        double avgTime = (double) totalTime / iterations;
+        BenchmarkResult result = new BenchmarkResult(algorithmName, inputSize, minTime, maxTime, avgTime);
+        resultsList.add(result);
+
+        System.out.printf("[%s | N=%d] Runs: %d | Min: %d ms | Max: %d ms | Avg: %.2f ms%n",
+                algorithmName, inputSize, iterations, minTime, maxTime, avgTime);
+
+        return result;
     }
 
-    /**
-     * Writes benchmark results to a CSV file (columns: label,input_size,millis)
-     * so they can be charted outside Java.
-     */
-    public void exportToCsv(List<RunResult> results, String outputPath) {
-        // TODO: implement — write header + one row per RunResult
+    public void exportToCsv(String filePath) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(filePath))) {
+            writer.println("Algorithm,InputSize,MinTime_ms,MaxTime_ms,AvgTime_ms");
+
+            for (BenchmarkResult res : resultsList) {
+                writer.printf("%s,%d,%d,%d,%.2f%n",
+                        res.algorithmName,
+                        res.inputSize,
+                        res.minTimeMs,
+                        res.maxTimeMs,
+                        res.avgTimeMs);
+            }
+
+            System.out.println("\nBenchmark completed! Results saved to " + filePath);
+        } catch (IOException e) {
+            System.err.println("Error writing benchmark results to CSV: " + e.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        PerformanceBenchmark bench = new PerformanceBenchmark();
+        int[] inputSizes = {50, 100, 150, 200, 250, 300};
+        int numberOfRuns = 30; // Rubric requirement
+
+        LocalDateTime now = LocalDateTime.now();
+
+        for (int size : inputSizes) {
+            final int currentSize = size;
+
+            // 1. Priority Queue (UrgentRequestHeap)
+            bench.timeRuns("UrgentRequestHeap", currentSize, numberOfRuns, () -> {
+                UrgentRequestHeap heap = new UrgentRequestHeap(currentSize, 5);
+                for (int i = 0; i < currentSize; i++) {
+                    heap.insert(new ServiceRequest("REQ_" + i, "LOC_A", "LOC_B", "Category_1", (i % 5) + 1, now, now.plusHours(1), "PENDING"));
+                }
+                while (!heap.isEmpty()) {
+                    heap.extractMax();
+                }
+            });
+
+            // 2. Dijkstra Shortest Path
+            bench.timeRuns("DijkstraShortestPath", currentSize, numberOfRuns, () -> {
+                CampusGraph graph = new CampusGraph();
+                for (int i = 0; i < currentSize; i++) {
+                    String u = "Node_" + i;
+                    String v = "Node_" + ((i + 1) % currentSize);
+                    graph.addRoad(new Road("ROAD_" + i, u, v, (i % 10) + 1.0, 5, 1.0));
+                }
+                DijkstraShortestPath dijkstra = new DijkstraShortestPath();
+                dijkstra.run(graph, "Node_0");
+            });
+
+            // 3. Binary Search Tree (LocationBST)
+            bench.timeRuns("LocationBST", currentSize, numberOfRuns, () -> {
+                LocationBST bst = new LocationBST();
+                for (int i = 0; i < currentSize; i++) {
+                    bst.insert(new Location("LOC_" + i, "Location " + i, "ZONE_A", "BUILDING", 0.0, 0.0));
+                }
+                for (int i = 0; i < currentSize; i++) {
+                    bst.find("LOC_" + i);
+                }
+            });
+
+            // 4. Request Queue
+            bench.timeRuns("RequestQueue", currentSize, numberOfRuns, () -> {
+                RequestQueue queue = new RequestQueue(currentSize);
+                for (int i = 0; i < currentSize; i++) {
+                    queue.enqueue(new ServiceRequest("REQ_" + i, "LOC_A", "LOC_B", "Category_1", 1, now, now.plusHours(1), "PENDING"));
+                }
+                while (!queue.isEmpty()) {
+                    queue.dequeue();
+                }
+            });
+
+            // 5. Request Linked List
+            bench.timeRuns("RequestLinkedList", currentSize, numberOfRuns, () -> {
+                RequestLinkedList list = new RequestLinkedList();
+                for (int i = 0; i < currentSize; i++) {
+                    list.addLast(new ServiceRequest("REQ_" + i, "LOC_A", "LOC_B", "Category_1", 1, now, now.plusHours(1), "PENDING"));
+                }
+                while (!list.isEmpty()) {
+                    list.removeFirst();
+                }
+            });
+
+            // 6. Minimum Spanning Tree (CampusMST - Kruskal)
+            bench.timeRuns("CampusMST_Kruskal", currentSize, numberOfRuns, () -> {
+                CampusGraph graph = new CampusGraph();
+                List<Road> roads = new ArrayList<>();
+                for (int i = 0; i < currentSize; i++) {
+                    String u = "Node_" + i;
+                    String v = "Node_" + ((i + 1) % currentSize);
+                    Road road = new Road("ROAD_" + i, u, v, (i % 10) + 1.0, 5, 1.0);
+                    roads.add(road);
+                    graph.addRoad(road);
+                }
+                CampusMST mst = new CampusMST();
+                mst.runKruskal(graph, roads);
+            });
+        }
+
+        // Export all performance results to benchmark_results.csv
+        bench.exportToCsv("benchmark_results.csv");
     }
 }
