@@ -3,6 +3,9 @@ package com.ug.dsaproject.benchmark;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 
 /**
  * OWNER: Anna Akuribire
@@ -65,8 +68,12 @@ public class PerformanceBenchmark {
      * too noisy to trust, especially for fast operations.
      */
     public List<RunResult> timeRuns(String label, int inputSize, int repetitions, Runnable operation) {
-        // TODO: implement — call time() `repetitions` times, collect into a list of RunResult
-        return new ArrayList<>();
+        List<RunResult> results = new ArrayList<>();
+        for (int i = 0; i < repetitions; i++) {
+            long ms = time(operation);
+            results.add(new RunResult(label, inputSize, ms));
+        }
+        return results;
     }
 
     /**
@@ -74,6 +81,13 @@ public class PerformanceBenchmark {
      * so they can be charted outside Java.
      */
     public void exportToCsv(List<RunResult> results, String outputPath) {
-        // TODO: implement — write header + one row per RunResult
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(outputPath))) {
+            bw.write("label,input_size,millis\n");
+            for (RunResult r : results) {
+                bw.write(String.format("%s,%d,%d\n", r.label, r.inputSize, r.millis));
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to write CSV: " + e.getMessage(), e);
+        }
     }
 }
