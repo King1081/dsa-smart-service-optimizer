@@ -185,20 +185,21 @@ public class DijkstraShortestPath {
 
     /** Reconstruct the path from source to target using the `previous` map from run(). */
     public List<Location> reconstructPath(CampusGraph graph, Result result, String targetId) {
-        // TODO: implement, ideally using RouteStack to backtrack then reverse
-        List<Location> path=new ArrayList<>();
-        //Check for uncreachanble node
-        if(result==null||!result.distances.containsKey(targetId)|| result.distances.get(targetId)==Double.POSITIVE_INFINITY){
-          return path;
+        List<Location> path = new ArrayList<>();
+        if (result == null || !result.distances.containsKey(targetId) || result.distances.get(targetId) == Double.POSITIVE_INFINITY) {
+            return path;
         }
-        RouteStack stack =new RouteStack(10);
-        String current=targetId;
 
-        while(current !=null){
-            stack.push(new Location(current, current, targetId, current, 0, 0));
-            current=result.previous.get(current);
+        RouteStack stack = new RouteStack(10);
+        String current = targetId;
+
+        while (current != null) {
+            // Build a minimal Location object (other fields unknown here)
+            stack.push(new Location(current, current, "", "", 0, 0));
+            current = result.previous.get(current);
         }
-        while(!stack.isEmpty()){
+
+        while (!stack.isEmpty()) {
             path.add(stack.pop());
         }
 

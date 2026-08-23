@@ -38,20 +38,65 @@ public class ResourceHashTable {
     }
 
     private int hash(String key) {
-        // TODO: implement your own hash function, e.g. polynomial rolling hash
-        return 0;
+        if (key == null) {
+            throw new IllegalArgumentException("key cannot be null");
+        }
+
+        long hash = 0;
+        long base = 31;
+        for (int i = 0; i < key.length(); i++) {
+            hash = (hash * base + key.charAt(i)) % tableSize;
+        }
+        return (int) hash;
     }
 
     public void put(String resourceId, Resource resource) {
-        // TODO: implement
+        int index = hash(resourceId);
+        Entry current = table[index];
+
+        while (current != null) {
+            if (current.key.equals(resourceId)) {
+                current.value = resource;
+                return;
+            }
+            current = current.next;
+        }
+
+        Entry entry = new Entry(resourceId, resource);
+        entry.next = table[index];
+        table[index] = entry;
     }
 
     public Resource get(String resourceId) {
-        // TODO: implement
+        int index = hash(resourceId);
+        Entry current = table[index];
+
+        while (current != null) {
+            if (current.key.equals(resourceId)) {
+                return current.value;
+            }
+            current = current.next;
+        }
+
         return null;
     }
 
     public void remove(String resourceId) {
-        // TODO: implement
+        int index = hash(resourceId);
+        Entry current = table[index];
+        Entry previous = null;
+
+        while (current != null) {
+            if (current.key.equals(resourceId)) {
+                if (previous == null) {
+                    table[index] = current.next;
+                } else {
+                    previous.next = current.next;
+                }
+                return;
+            }
+            previous = current;
+            current = current.next;
+        }
     }
 }

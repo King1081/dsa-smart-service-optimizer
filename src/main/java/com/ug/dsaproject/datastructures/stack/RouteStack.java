@@ -21,26 +21,37 @@ import com.ug.dsaproject.model.Location;
  */
 public class RouteStack {
 
-    private Object[] elements; // TODO: replace Object[] with Location[] once implemented
+    private Location[] elements;
     private int top;
 
     public RouteStack(int initialCapacity) {
-        elements = new Object[initialCapacity];
+        if (initialCapacity <= 0) initialCapacity = 10;
+        elements = new Location[initialCapacity];
         top = -1;
     }
 
     public void push(Location location) {
-        // TODO: implement (resize array if full)
+        if (location == null) throw new IllegalArgumentException("location cannot be null");
+        if (top + 1 >= elements.length) {
+            int newCap = elements.length * 2;
+            Location[] next = new Location[newCap];
+            System.arraycopy(elements, 0, next, 0, elements.length);
+            elements = next;
+        }
+        elements[++top] = location;
     }
 
     public Location pop() {
-        // TODO: implement
-        return null;
+        if (isEmpty()) return null;
+        Location v = elements[top];
+        elements[top] = null;
+        top--;
+        return v;
     }
 
     public Location peek() {
-        // TODO: implement
-        return null;
+        if (isEmpty()) return null;
+        return elements[top];
     }
 
     public boolean isEmpty() {
