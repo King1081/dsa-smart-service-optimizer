@@ -15,10 +15,10 @@ import com.ug.dsaproject.model.Resource;
  * clustering for common hash functions.
  *
  * Minimum operations to implement:
- * - put(String resourceId, Resource resource)
- * - get(String resourceId)
- * - remove(String resourceId)
- * - your own hash(String key) function
+ *  - put(String resourceId, Resource resource)
+ *  - get(String resourceId)
+ *  - remove(String resourceId)
+ *  - your own hash(String key) function
  */
 public class ResourceHashTable {
 
@@ -26,11 +26,7 @@ public class ResourceHashTable {
         String key;
         Resource value;
         Entry next; // for chaining
-
-        Entry(String key, Resource value) {
-            this.key = key;
-            this.value = value;
-        }
+        Entry(String key, Resource value) { this.key = key; this.value = value; }
     }
 
     private Entry[] table;
@@ -42,12 +38,16 @@ public class ResourceHashTable {
     }
 
     private int hash(String key) {
-        int hash = 0;
-
-        for (int i = 0; i < key.length(); i++) {
-            hash = (31 * hash + key.charAt(i)) % tableSize;
+        if (key == null) {
+            throw new IllegalArgumentException("key cannot be null");
         }
-        return hash;
+
+        long hash = 0;
+        long base = 31;
+        for (int i = 0; i < key.length(); i++) {
+            hash = (hash * base + key.charAt(i)) % tableSize;
+        }
+        return (int) hash;
     }
 
     public void put(String resourceId, Resource resource) {
@@ -61,9 +61,10 @@ public class ResourceHashTable {
             }
             current = current.next;
         }
-        Entry newEntry = new Entry(resourceId, resource);
-        newEntry.next = table[index];
-        table[index] = newEntry;
+
+        Entry entry = new Entry(resourceId, resource);
+        entry.next = table[index];
+        table[index] = entry;
     }
 
     public Resource get(String resourceId) {
@@ -76,6 +77,7 @@ public class ResourceHashTable {
             }
             current = current.next;
         }
+
         return null;
     }
 
@@ -89,7 +91,7 @@ public class ResourceHashTable {
                 if (previous == null) {
                     table[index] = current.next;
                 } else {
-                    previous = current.next;
+                    previous.next = current.next;
                 }
                 return;
             }

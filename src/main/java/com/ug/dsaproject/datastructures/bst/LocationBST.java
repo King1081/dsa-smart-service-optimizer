@@ -1,9 +1,8 @@
 package com.ug.dsaproject.datastructures.bst;
 
+import com.ug.dsaproject.model.Location;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.ug.dsaproject.model.Location;
 
 /**
  * OWNER: Marfo Kwadwo Ampofo Senior
@@ -32,91 +31,64 @@ public class LocationBST {
     private Node root;
 
     public void insert(Location location) {
-        root = insert(root, location);
+        root = insertRec(root, location);
     }
 
-    private Node insert(Node node, Location location) {
-        if (node == null) {
-            return new Node(location);
-        }
-
-        int comparison = location.getLocationId().compareTo(node.data.getLocationId());
-        if (comparison < 0) {
-            node.left = insert(node.left, location);
-        } else if (comparison > 0) {
-            node.right = insert(node.right, location);
+    private Node insertRec(Node node, Location location) {
+        if (node == null) return new Node(location);
+        String key = location.getLocationId();
+        String nodeKey = node.data.getLocationId();
+        if (key.compareTo(nodeKey) < 0) {
+            node.left = insertRec(node.left, location);
+        } else if (key.compareTo(nodeKey) > 0) {
+            node.right = insertRec(node.right, location);
         } else {
-            node.data = location;
+            node.data = location; // replace existing
         }
         return node;
     }
 
     public Location find(String locationId) {
-        Node node = find(root, locationId);
-        return node == null ? null : node.data;
-    }
-
-    private Node find(Node node, String locationId) {
-        if (node == null) {
-            return null;
+        Node cur = root;
+        while (cur != null) {
+            int cmp = locationId.compareTo(cur.data.getLocationId());
+            if (cmp == 0) return cur.data;
+            if (cmp < 0) cur = cur.left; else cur = cur.right;
         }
-
-        int comparison = locationId.compareTo(node.data.getLocationId());
-        if (comparison < 0) {
-            return find(node.left, locationId);
-        } else if (comparison > 0) {
-            return find(node.right, locationId);
-        }
-        return node;
+        return null;
     }
 
     public void delete(String locationId) {
-        root = delete(root, locationId);
+        root = deleteRec(root, locationId);
     }
 
-    private Node delete(Node node, String locationId) {
-        if (node == null) {
-            return null;
-        }
-
-        int comparison = locationId.compareTo(node.data.getLocationId());
-        if (comparison < 0) {
-            node.left = delete(node.left, locationId);
-        } else if (comparison > 0) {
-            node.right = delete(node.right, locationId);
-        } else {
-            if (node.left == null) {
-                return node.right;
-            }
-            if (node.right == null) {
-                return node.left;
-            }
-            Node successor = minValueNode(node.right);
-            node.data = successor.data;
-            node.right = delete(node.right, successor.data.getLocationId());
-        }
-        return node;
-    }
-
-    private Node minValueNode(Node node) {
-        while (node.left != null) {
-            node = node.left;
+    private Node deleteRec(Node node, String key) {
+        if (node == null) return null;
+        int cmp = key.compareTo(node.data.getLocationId());
+        if (cmp < 0) node.left = deleteRec(node.left, key);
+        else if (cmp > 0) node.right = deleteRec(node.right, key);
+        else {
+            if (node.left == null) return node.right;
+            if (node.right == null) return node.left;
+            // two children: find inorder successor
+            Node succ = node.right;
+            while (succ.left != null) succ = succ.left;
+            node.data = succ.data;
+            node.right = deleteRec(node.right, succ.data.getLocationId());
         }
         return node;
     }
 
     public List<Location> inorderTraversal() {
-        List<Location> result = new ArrayList<>();
-        inorderTraversal(root, result);
-        return result;
+        List<Location> res = new ArrayList<>();
+        inorderRec(root, res);
+        return res;
     }
 
-    private void inorderTraversal(Node node, List<Location> result) {
-        if (node == null) {
-            return;
-        }
-        inorderTraversal(node.left, result);
-        result.add(node.data);
-        inorderTraversal(node.right, result);
+    private void inorderRec(Node node, List<Location> out) {
+        if (node == null) return;
+        inorderRec(node.left, out);
+        out.add(node.data);
+        inorderRec(node.right, out);
     }
 }

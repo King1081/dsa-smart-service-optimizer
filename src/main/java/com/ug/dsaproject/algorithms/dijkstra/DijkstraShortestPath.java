@@ -1,6 +1,11 @@
 package com.ug.dsaproject.algorithms.dijkstra;
 
+import com.ug.dsaproject.datastructures.bst.LocationBST;
 import com.ug.dsaproject.datastructures.graph.CampusGraph;
+import com.ug.dsaproject.datastructures.priorityqueue.UrgentRequestHeap;
+import com.ug.dsaproject.datastructures.stack.RouteStack;
+import com.ug.dsaproject.model.Location;
+import com.ug.dsaproject.model.ServiceRequest;
 
 import java.util.*;
 
@@ -24,6 +29,102 @@ import java.util.*;
  */
 public class DijkstraShortestPath {
 
+    public class Custminheap{
+        public static class DijikstraNode{
+        private final String locationId;
+        private final double distance;
+
+
+        public DijikstraNode(String locationId,double distance){
+            this.locationId=locationId;
+            this.distance=distance;
+    }
+        
+        public String getlocationId(){
+            return locationId;
+        }
+        public double getdistance(){
+            return distance;
+        }
+    }
+    
+    private DijikstraNode[] heap;
+    private int size;
+    public Custminheap(int capacity){
+       heap =new DijikstraNode[capacity];
+       size=0;
+    }
+    public void insert(DijikstraNode node){
+        if(size>=heap.length){
+            int newCapacity=(heap.length==0)? 10:heap.length*2;
+            DijikstraNode[] newheap = new DijikstraNode[newCapacity];
+            heap=newheap;
+        }
+        heap[size]=node;
+        int current=size;
+        size++;
+
+        while (current>0){
+          int parent=(current-1)/2;
+          if(heap[current].getdistance()<heap[parent].getdistance()){
+            swap(current,parent);
+            current=parent;
+          }
+          else{
+            break;
+          }
+        }
+    }
+    public DijikstraNode extracrMin(){
+        if(isEmpty()){
+            return null;
+        }
+        DijikstraNode minNode=heap[0];
+        heap[0]=heap[size-1];
+        heap[size-1]=null;
+        size--;
+        
+        if(size>0){
+            bubbleDown(0);
+        }
+        return minNode;
+    }
+    private void bubbleDown(int index){
+        int current=index;
+        while(true){
+        int left=2*current+1;
+        int right=2*current+2;
+        int smallest=current;
+
+        if(left<size &&heap[left].getdistance()<heap[smallest].getdistance()){
+            smallest=left;
+        }
+        if(right<size &&heap[right].getdistance()<heap[smallest].getdistance()){
+            smallest=right;
+        }
+        if(smallest!=current){
+            swap(current,smallest);
+        }
+        else{
+            break;
+        }
+        }
+    }
+
+    public void swap(int i,int j){
+    DijikstraNode temp=heap[i];
+    heap[i]=heap[j];
+    heap[j]=temp;
+    }
+
+    public boolean isEmpty(){
+        return size==0;
+    }
+        
+     
+}
+    
+
     public static class Result {
         public final Map<String, Double> distances;
         public final Map<String, String> previous;
@@ -40,12 +141,68 @@ public class DijkstraShortestPath {
         // 2. Use a min-priority structure (custom, see note above) keyed on distance
         // 3. Relax edges via graph.getNeighbors(current)
         // 4. Track `previous` map for path reconstruction
-        return new Result(new HashMap<>(), new HashMap<>());
+        Map<String, Double> distances = new HashMap<>();
+        Map<String, String> previous = new HashMap<>();
+        
+        for (String node: graph.getVertices()){
+            distances.put(node, Double.POSITIVE_INFINITY);
+        }
+       
+        
+        distances.put(sourceId,0.0);
+
+        Custminheap minheap= new Custminheap(graph.vertexCount());
+        minheap.insert(new Custminheap.DijikstraNode(sourceId, 0.0));
+       
+        while(!minheap.isEmpty()){
+            Custminheap.DijikstraNode current=minheap.extracrMin();
+            String u=current.getlocationId();
+            double currentDistance=current.getdistance();
+
+            if(currentDistance>distances.get(u)){
+                continue;
+            }
+        
+
+        //Relaxing edges
+        for(CampusGraph.Edge edge:graph.getNeighbors(u)){
+            String ver= edge.to;
+            double weight=edge.weight;
+            double newDist=distances.get(u)+weight;
+
+            if(newDist<distances.get(ver)){
+                distances.put(ver,newDist);
+                previous.put(ver,u);
+                minheap.insert(new Custminheap.DijikstraNode(ver, newDist));
+
+            }
+        }
+    }
+    
+        
+        return new Result(distances, previous);
     }
 
     /** Reconstruct the path from source to target using the `previous` map from run(). */
-    public List<String> reconstructPath(Result result, String targetId) {
-        // TODO: implement, ideally using RouteStack to backtrack then reverse
-        return new ArrayList<>();
+    public List<Location> reconstructPath(CampusGraph graph, Result result, String targetId) {
+        List<Location> path = new ArrayList<>();
+        if (result == null || !result.distances.containsKey(targetId) || result.distances.get(targetId) == Double.POSITIVE_INFINITY) {
+            return path;
+        }
+
+        RouteStack stack = new RouteStack(10);
+        String current = targetId;
+
+        while (current != null) {
+            // Build a minimal Location object (other fields unknown here)
+            stack.push(new Location(current, current, "", "", 0, 0));
+            current = result.previous.get(current);
+        }
+
+        while (!stack.isEmpty()) {
+            path.add(stack.pop());
+        }
+
+        return path;
     }
 }

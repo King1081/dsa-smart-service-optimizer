@@ -31,17 +31,17 @@ public class UnionFind {
     }
 
     public String find(String locationId) {
-       if (!parent.containsKey(locationId)){
-         return null;
-       }
+        if (!parent.containsKey(locationId)) {
+            return null;
+        }
 
-       if (locationId.equals(parent.get(locationId))) {
-          return locationId;
-       }
-
-       String root = find(parent.get(locationId));
-       parent.put(locationId, root);
-        return root;
+        String p = parent.get(locationId);
+        if (!p.equals(locationId)) {
+            String root = find(p); // path compression
+            parent.put(locationId, root);
+            return root;
+        }
+        return p;
     }
 
     public boolean union(String a, String b) {
@@ -53,34 +53,31 @@ public class UnionFind {
         }
 
         if (rootA.equals(rootB)) {
-            return false;
+            return false; // already connected
         }
 
-
-        int rankA = rank.get(rootA);
-        int rankB = rank.get(rootB);
+        int rankA = rank.getOrDefault(rootA, 0);
+        int rankB = rank.getOrDefault(rootB, 0);
 
         if (rankA < rankB) {
-            parent.put(rootA , rootB);
+            parent.put(rootA, rootB);
         } else if (rankA > rankB) {
             parent.put(rootB, rootA);
         } else {
             parent.put(rootB, rootA);
             rank.put(rootA, rankA + 1);
         }
-        
 
-        return true;  
+        return true;
     }
 
     public boolean connected(String a, String b) {
-       String rootA = find(a);
-       String rootB = find(b);
+        String rootA = find(a);
+        String rootB = find(b);
 
-
-       if (rootA == null || rootB == null) {
-           return false;
-       }
+        if (rootA == null || rootB == null) {
+            return false;
+        }
         return rootA.equals(rootB);
     }
 }
