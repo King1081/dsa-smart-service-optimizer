@@ -16,6 +16,7 @@ import com.ug.dsaproject.model.TeamParameter;
 import com.ug.dsaproject.util.CsvLoader;
 import com.ug.dsaproject.algorithms.dijkstra.DijkstraShortestPath;
 import com.ug.dsaproject.algorithms.mst.CampusMST;
+import com.ug.dsaproject.datastructures.stack.RouteStack;
 
 /**
  * Entry point — demonstrates that the shared dataset loads correctly.
@@ -81,6 +82,21 @@ public class Main {
             ServiceRequest r = requests.get(i);
             queue.enqueue(r);
             history.addLast(r);
+        }
+
+        // Demo: RouteStack for route backtracking
+        RouteStack routeStack = new RouteStack(5);
+
+        for (int i = 0; i < Math.min(4, locations.size()); i++) {
+        routeStack.push(locations.get(i));
+        }
+
+        System.out.println("Route stack size: " + routeStack.size());
+        System.out.println("Backtracking route:");
+
+        while (!routeStack.isEmpty()) {
+        Location location = routeStack.pop();
+        System.out.println("Backtracked from: " + location.getLocationId());
         }
 
         // Demo: Dijkstra shortest path from first location to last (if available)
