@@ -1,8 +1,11 @@
 package com.ug.dsaproject.datastructures.stack;
 
-import com.ug.dsaproject.model.Location;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import com.ug.dsaproject.model.Location;
 
 /**
  * OWNER: Marie-Anne Dzifa Hayibor
@@ -14,6 +17,7 @@ class RouteStackTest {
     void newStackIsEmpty() {
         RouteStack stack = new RouteStack(10);
         assertTrue(stack.isEmpty());
+        assertEquals(0, stack.size());
     }
 
     @Test
@@ -26,6 +30,8 @@ class RouteStackTest {
         assertEquals(loc.getLocationId(), p.getLocationId());
         // still present
         assertFalse(stack.isEmpty());
+        assertEquals(1, stack.size());
+        
     }
 
     @Test
@@ -33,9 +39,11 @@ class RouteStackTest {
         RouteStack stack = new RouteStack(5);
         Location loc = new Location("L2", "Name2", "Area", "Type", 0, 0);
         stack.push(loc);
+        assertEquals(1, stack.size());
         Location popped = stack.pop();
         assertEquals(loc.getLocationId(), popped.getLocationId());
         assertTrue(stack.isEmpty());
+        assertEquals(0, stack.size());
     }
 
     @Test
