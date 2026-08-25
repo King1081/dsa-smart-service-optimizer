@@ -96,6 +96,24 @@ public class Main {
             }
             System.out.println();
         }
+        
+       
+       // Demo: MST via CampusMST
+        System.out.println("\n--- DISJOINT SET INTEGRATION ---");
+        // 1. Initialize Edith's custom UnionFind instance
+        com.ug.dsaproject.datastructures.disjointset.UnionFind edithUf = new com.ug.dsaproject.datastructures.disjointset.UnionFind();
+        
+        // 2. Load campus locations into your custom tracker
+        for (Location loc : locations) {
+            edithUf.makeSet(loc.getLocationId());
+        }
+        System.out.println("Disjoint Sets registered for " + locations.size() + " locations.");
+        
+        // 3. Independent validation check
+        if (!locations.isEmpty()) {
+            String initialLoc = locations.get(0).getLocationId();
+            System.out.println("Self-connectivity isolation status: " + edithUf.connected(initialLoc, initialLoc));
+        }
 
         // Demo: MST via CampusMST
         CampusMST mst = new CampusMST();
