@@ -1,9 +1,37 @@
-Sum of AvgTime_ms,Column Labels,,,,,,
-Row Labels,CampusMST_Kruskal,DijkstraShortestPath,LocationBST,RequestLinkedList,RequestQueue,UrgentRequestHeap,Grand Total
-50,0.2541,0.2154,0.169,0.0506,0.0382,0.1549,0.8822
-100,0.2789,0.239,0.1301,0.0469,0.0468,0.0988,0.8405
-150,0.341,0.3964,0.1676,0.182,0.1002,0.1178,1.305
-200,0.2535,0.3188,0.1544,0.1002,0.068,0.1009,0.9958
-250,0.2775,0.3112,0.2289,0.0468,0.0381,0.0862,0.9887
-300,0.2511,0.3475,0.1867,0.0402,0.0414,0.0941,0.961
-Grand Total,1.6561,1.8283,1.0367,0.4667,0.3327,0.6527,5.9732
+Algorithm,InputSize,MinTime_ms,MaxTime_ms,AvgTime_ms
+UrgentRequestHeap,50,0.0754,0.5071,0.1607
+DijkstraShortestPath,50,0.0922,0.2526,0.1476
+LocationBST,50,0.0477,0.3686,0.1238
+RequestQueue,50,0.0280,0.3109,0.0467
+RequestLinkedList,50,0.0163,0.0411,0.0217
+CampusMST_Kruskal,50,0.1865,0.7586,0.2663
+UrgentRequestHeap,100,0.0385,0.0791,0.0469
+DijkstraShortestPath,100,0.1659,0.4286,0.2411
+LocationBST,100,0.0806,5.6324,0.3161
+RequestQueue,100,0.0328,0.5383,0.0651
+RequestLinkedList,100,0.0359,0.1752,0.0631
+CampusMST_Kruskal,100,0.1901,1.2092,0.3279
+UrgentRequestHeap,150,0.0761,1.7429,0.1644
+DijkstraShortestPath,150,0.1895,0.6261,0.2904
+LocationBST,150,0.0860,0.1959,0.1019
+RequestQueue,150,0.0529,0.0858,0.0600
+RequestLinkedList,150,0.0502,0.1390,0.0649
+CampusMST_Kruskal,150,0.1655,0.3723,0.2375
+UrgentRequestHeap,200,0.0492,0.2182,0.0947
+DijkstraShortestPath,200,0.0983,0.5764,0.2511
+LocationBST,200,0.0662,0.2398,0.1505
+RequestQueue,200,0.0428,0.1005,0.0489
+RequestLinkedList,200,0.0416,0.0876,0.0484
+CampusMST_Kruskal,200,0.1076,0.6209,0.2682
+UrgentRequestHeap,250,0.0285,0.1165,0.0442
+DijkstraShortestPath,250,0.0926,0.2473,0.1160
+LocationBST,250,0.1065,0.2418,0.1846
+RequestQueue,250,0.0171,0.0255,0.0207
+RequestLinkedList,250,0.0332,0.0733,0.0423
+CampusMST_Kruskal,250,0.1992,0.5035,0.2795
+UrgentRequestHeap,300,0.0778,0.1644,0.0926
+DijkstraShortestPath,300,0.2086,3.2559,0.3331
+LocationBST,300,0.1344,0.2986,0.1791
+RequestQueue,300,0.0373,0.1858,0.0465
+RequestLinkedList,300,0.0309,0.0922,0.0454
+CampusMST_Kruskal,300,0.1364,0.6864,0.2578
