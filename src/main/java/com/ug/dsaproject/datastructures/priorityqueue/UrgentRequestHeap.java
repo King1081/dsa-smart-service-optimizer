@@ -62,6 +62,9 @@ public class UrgentRequestHeap {
     }
 
     public void insert(ServiceRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("request cannot be null");
+        }
         if (size >= heap.length) {
             ServiceRequest[] newHeap = new ServiceRequest[heap.length * 2];
             System.arraycopy(heap, 0, newHeap, 0, heap.length);

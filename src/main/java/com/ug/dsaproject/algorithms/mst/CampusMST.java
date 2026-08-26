@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.PriorityQueue;
 import java.util.Set;
 
 /**
@@ -50,25 +49,33 @@ public class CampusMST {
                 mst.add(road);
             }
         }
+        if (mst.size() != targetEdges && graph.vertexCount() > 0) {
+            throw new IllegalArgumentException("graph is disconnected; no spanning tree exists");
+        }
         return mst;
     }
 
     /** Prim's algorithm — grow the MST from a starting vertex using a min-priority structure. */
     public List<Road> runPrim(CampusGraph graph, String startLocationId) {
         List<Road> mst = new ArrayList<>();
+        if (!graph.getVertices().contains(startLocationId)) {
+            throw new IllegalArgumentException("start location is not in the graph: " + startLocationId);
+        }
         Set<String> visited = new HashSet<>();
-        // Min-priority queue over candidate edges crossing the visited/unvisited boundary.
-        // NOTE: uses java.util.PriorityQueue for simplicity. If your rubric requires every
-        // structure to be custom, swap this for Vical's UrgentRequestHeap pattern adapted to
-        // Road edges instead of ServiceRequests -- the algorithm logic below stays the same.
-        PriorityQueue<CampusGraph.Edge> frontier =
-                new PriorityQueue<>(Comparator.comparingDouble(e -> e.weight));
+        // The frontier is maintained as a local minimum-edge collection.
+        List<CampusGraph.Edge> frontier = new ArrayList<>();
 
         visited.add(startLocationId);
         frontier.addAll(graph.getNeighbors(startLocationId));
 
         while (!frontier.isEmpty() && visited.size() < graph.vertexCount()) {
-            CampusGraph.Edge edge = frontier.poll();
+            int bestIndex = 0;
+            for (int i = 1; i < frontier.size(); i++) {
+                if (frontier.get(i).weight < frontier.get(bestIndex).weight) {
+                    bestIndex = i;
+                }
+            }
+            CampusGraph.Edge edge = frontier.remove(bestIndex);
             if (visited.contains(edge.to)) continue; // both ends already in the tree
 
             visited.add(edge.to);
@@ -79,6 +86,9 @@ public class CampusMST {
                     frontier.add(next);
                 }
             }
+        }
+        if (visited.size() != graph.vertexCount()) {
+            throw new IllegalArgumentException("graph is disconnected; no spanning tree exists");
         }
         return mst;
     }

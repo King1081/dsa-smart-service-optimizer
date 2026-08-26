@@ -41,16 +41,12 @@ public class Main {
 
         CampusGraph graph = new CampusGraph();
         for (Location loc : locations) {
-            graph.addVertex(loc.getLocationId());
+            graph.addVertex(loc);
         }
         for (Road road : roads) {
             graph.addRoad(road);
         }
         System.out.println("Graph built: " + graph.vertexCount() + " vertices");
-
-        // TODO: each owner wires in their module below as it's ready, e.g.
-        //   UrgentRequestHeap heap = new UrgentRequestHeap(requests.size(), myPriorityWeight);
-        //   for (ServiceRequest r : requests) heap.insert(r);
 
         // WIRING: LocationBST 
         LocationBST bst = new LocationBST();
@@ -88,7 +84,7 @@ public class Main {
             String src = locations.get(0).getLocationId();
             String dst = locations.get(locations.size() - 1).getLocationId();
             DijkstraShortestPath d = new DijkstraShortestPath();
-            DijkstraShortestPath.Result res = d.run(graph, src);
+            DijkstraShortestPath.Result res = d.run(graph, src, routePenalty);
             System.out.println("Distance " + src + "->" + dst + " = " + res.distances.getOrDefault(dst, Double.POSITIVE_INFINITY));
             System.out.println("Path:");
             for (Location step : d.reconstructPath(graph, res, dst)) {

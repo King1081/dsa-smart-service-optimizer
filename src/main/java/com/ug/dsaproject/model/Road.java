@@ -14,6 +14,10 @@ public class Road {
 
     public Road(String roadId, String fromLocationId, String toLocationId,
                 double distanceKm, int travelTimeMin, double conditionWeight) {
+            if (distanceKm < 0 || travelTimeMin < 0 || conditionWeight < 0
+                || !Double.isFinite(distanceKm) || !Double.isFinite(conditionWeight)) {
+                throw new IllegalArgumentException("road measurements must be finite and nonnegative");
+            }
         this.roadId = roadId;
         this.fromLocationId = fromLocationId;
         this.toLocationId = toLocationId;

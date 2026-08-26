@@ -15,9 +15,6 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class DijkstraShortestPathTest {
 
-    // TODO: run() on a small hand-built graph produces known-correct distances
-    // TODO: reconstructPath() returns the correct sequence of location IDs
-    // TODO: unreachable target returns Double.POSITIVE_INFINITY / empty path
     @Test
     void shortestpathtest() {
         CampusGraph graph1 =new CampusGraph();
@@ -58,10 +55,13 @@ class DijkstraShortestPathTest {
        
 
        double totalDist=result.distances.getOrDefault(targetnode,Double.POSITIVE_INFINITY);
+    assertEquals(440.0, totalDist);
        System.out.println("The shortest path from point"+" "+startnode+" to "+""+targetnode+" "+"is"+" "+totalDist+" "+"meters");
        
        // route reconstruction
        List<Location> path =Dijkstra.reconstructPath(graph1, result, targetnode);
+           assertEquals(List.of("JQB", "KAB", "MATH", "STAT"),
+               path.stream().map(Location::getLocationId).toList());
        
        System.out.println("the shortest path is :");
        for(int i=0;i<path.size();i++){
@@ -82,6 +82,9 @@ class DijkstraShortestPathTest {
        
        // route reconstruction
        List<Location> path1 =Dijkstra1.reconstructPath(graph1, result1, targetnode1);
+           assertEquals(250.0, totalDist1);
+           assertEquals(List.of("KAB", "MATH", "NNB"),
+               path1.stream().map(Location::getLocationId).toList());
        
        System.out.println("the shortest path is :");
        for(int i=0;i<path1.size();i++){

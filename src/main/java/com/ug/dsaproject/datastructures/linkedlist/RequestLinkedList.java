@@ -1,6 +1,8 @@
 package com.ug.dsaproject.datastructures.linkedlist;
 
 import com.ug.dsaproject.model.ServiceRequest;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * OWNER: Josephine Tetteh
@@ -67,6 +69,7 @@ public class RequestLinkedList {
         }
 
         if (head == tail) {
+            head.data.setStatus("NEW");
             head = null;
             tail = null;
             size = 0;
@@ -77,6 +80,7 @@ public class RequestLinkedList {
         while (current.next != tail) {
             current = current.next;
         }
+        current.next.data.setStatus("NEW");
         current.next = null;
         tail = current;
         size--;
@@ -88,5 +92,13 @@ public class RequestLinkedList {
 
     public int size() {
         return size;
+    }
+
+    public List<ServiceRequest> toList() {
+        List<ServiceRequest> result = new ArrayList<>();
+        for (Node current = head; current != null; current = current.next) {
+            result.add(current.data);
+        }
+        return result;
     }
 }

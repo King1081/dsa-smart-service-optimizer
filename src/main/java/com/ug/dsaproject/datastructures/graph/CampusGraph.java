@@ -1,5 +1,6 @@
 package com.ug.dsaproject.datastructures.graph;
 
+import com.ug.dsaproject.model.Location;
 import com.ug.dsaproject.model.Road;
 
 import java.util.*;
@@ -32,10 +33,16 @@ public class CampusGraph {
     }
 
     private final Map<String, List<Edge>> adjacency = new HashMap<>();
+    private final Map<String, Location> locations = new HashMap<>();
 
     /** Add a location as a vertex (call for every Location before adding roads). */
     public void addVertex(String locationId) {
         adjacency.putIfAbsent(locationId, new ArrayList<>());
+    }
+
+    public void addVertex(Location location) {
+        addVertex(location.getLocationId());
+        locations.put(location.getLocationId(), location);
     }
 
     /** Add an undirected edge from a Road record. Adjust to directed if your scenario needs it. */
@@ -52,7 +59,11 @@ public class CampusGraph {
     }
 
     public Set<String> getVertices() {
-        return adjacency.keySet();
+        return Collections.unmodifiableSet(adjacency.keySet());
+    }
+
+    public Location getLocation(String locationId) {
+        return locations.get(locationId);
     }
 
     public int vertexCount() {

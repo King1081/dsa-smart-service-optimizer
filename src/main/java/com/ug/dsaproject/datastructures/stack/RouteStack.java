@@ -57,4 +57,8 @@ public class RouteStack {
     public boolean isEmpty() {
         return top == -1;
     }
+
+    public int size() {
+        return top + 1;
+    }
 }
