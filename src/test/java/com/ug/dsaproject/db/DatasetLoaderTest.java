@@ -73,7 +73,7 @@ class DatasetLoaderTest {
                     new Location("L500", "New Name", "Legon", "Hostel", 1.0, 1.0)));
 
             List<Location> result = DatasetLoader.loadLocationsFromDb(conn);
-            assertEquals(1, result.size(), "INSERT OR REPLACE should not create a duplicate row");
+            assertEquals(1, result.size(), "upsert should not create a duplicate row");
             assertEquals("New Name", result.get(0).getName());
         }
     }

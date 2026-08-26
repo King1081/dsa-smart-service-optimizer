@@ -1,11 +1,8 @@
 package com.ug.dsaproject.algorithms.dijkstra;
 
-import com.ug.dsaproject.datastructures.bst.LocationBST;
 import com.ug.dsaproject.datastructures.graph.CampusGraph;
-import com.ug.dsaproject.datastructures.priorityqueue.UrgentRequestHeap;
 import com.ug.dsaproject.datastructures.stack.RouteStack;
 import com.ug.dsaproject.model.Location;
-import com.ug.dsaproject.model.ServiceRequest;
 
 import java.util.*;
 
@@ -136,7 +133,16 @@ public class DijkstraShortestPath {
     }
 
     public Result run(CampusGraph graph, String sourceId) {
-        // TODO: implement Dijkstra's algorithm
+        return run(graph, sourceId, 1.0);
+    }
+
+    public Result run(CampusGraph graph, String sourceId, double routePenalty) {
+        if (!graph.getVertices().contains(sourceId)) {
+            throw new IllegalArgumentException("source location is not in the graph: " + sourceId);
+        }
+        if (!Double.isFinite(routePenalty) || routePenalty <= 0) {
+            throw new IllegalArgumentException("routePenalty must be finite and positive");
+        }
         // 1. Initialize distances map with Double.POSITIVE_INFINITY, source = 0
         // 2. Use a min-priority structure (custom, see note above) keyed on distance
         // 3. Relax edges via graph.getNeighbors(current)
@@ -168,7 +174,10 @@ public class DijkstraShortestPath {
         for(CampusGraph.Edge edge:graph.getNeighbors(u)){
             String ver= edge.to;
             double weight=edge.weight;
-            double newDist=distances.get(u)+weight;
+            if (weight < 0) {
+                throw new IllegalArgumentException("Dijkstra requires nonnegative edge weights");
+            }
+            double newDist=distances.get(u)+(weight * routePenalty);
 
             if(newDist<distances.get(ver)){
                 distances.put(ver,newDist);
@@ -194,8 +203,10 @@ public class DijkstraShortestPath {
         String current = targetId;
 
         while (current != null) {
-            // Build a minimal Location object (other fields unknown here)
-            stack.push(new Location(current, current, "", "", 0, 0));
+                Location location = graph.getLocation(current);
+                stack.push(location != null
+                    ? location
+                    : new Location(current, current, "", "", 0, 0));
             current = result.previous.get(current);
         }
 

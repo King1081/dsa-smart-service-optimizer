@@ -8,15 +8,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 
 public class DatasetLoader {
-
-    private static final DateTimeFormatter DT_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
     private DatasetLoader() {
         }
@@ -55,8 +51,9 @@ public class DatasetLoader {
     }
 
     public static void insertLocations(Connection conn, List<Location> locations) throws SQLException {
-        String sql = "INSERT OR REPLACE INTO locations (location_id, name, area, location_type, x_coord, y_coord) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO locations (location_id, name, area, location_type, x_coord, y_coord) " +
+            "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(location_id) DO UPDATE SET name=excluded.name, " +
+            "area=excluded.area, location_type=excluded.location_type, x_coord=excluded.x_coord, y_coord=excluded.y_coord";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (Location loc : locations) {
                 ps.setString(1, loc.getLocationId());
@@ -115,8 +112,8 @@ public class DatasetLoader {
                 ps.setString(3, req.getDestinationLocationId());
                 ps.setString(4, req.getCategory());
                 ps.setInt(5, req.getUrgency());
-                ps.setString(6, req.getTimeSubmitted().format(DT_FORMAT));
-                ps.setString(7, req.getDeadline().format(DT_FORMAT));
+                ps.setString(6, req.getTimeSubmitted().toString());
+                ps.setString(7, req.getDeadline().toString());
                 ps.setString(8, req.getStatus());
                 ps.addBatch();
             }
@@ -215,8 +212,8 @@ public class DatasetLoader {
                         rs.getString("destination_location_id"),
                         rs.getString("category"),
                         rs.getInt("urgency"),
-                        LocalDateTime.parse(rs.getString("time_submitted"), DT_FORMAT),
-                        LocalDateTime.parse(rs.getString("deadline"), DT_FORMAT),
+                        LocalDateTime.parse(rs.getString("time_submitted")),
+                        LocalDateTime.parse(rs.getString("deadline")),
                         rs.getString("status")
                 ));
             }

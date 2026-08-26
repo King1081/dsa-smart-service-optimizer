@@ -33,6 +33,9 @@ public class ResourceHashTable {
     private final int tableSize; // from your team_parameters.csv row
 
     public ResourceHashTable(int tableSize) {
+        if (tableSize <= 0) {
+            throw new IllegalArgumentException("tableSize must be positive");
+        }
         this.tableSize = tableSize;
         table = new Entry[tableSize];
     }

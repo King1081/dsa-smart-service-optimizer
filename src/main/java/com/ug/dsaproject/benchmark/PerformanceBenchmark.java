@@ -22,7 +22,6 @@
  *       for (ServiceRequest r : requests) heap.insert(r);
  *   });
  *
- * TODO:
  *  1. Implement timeRuns() to repeat a run N times and report min/max/avg
  *     (single runs are noisy — the rubric's "30 algorithm runs" likely
  *     means 30 timed repetitions per algorithm, confirm with your instructor)
@@ -90,8 +89,11 @@ public class PerformanceBenchmark {
      * Times N repetitions of an algorithm task and records min, max, and avg time in ms.
      */
     public BenchmarkResult timeRuns(String algorithmName, int inputSize, int iterations, Runnable task) {
+        if (iterations <= 0) {
+            throw new IllegalArgumentException("iterations must be positive");
+        }
         double minTime = Double.MAX_VALUE;
-        double maxTime = Double.MIN_VALUE;
+        double maxTime = 0.0;
         double totalTime = 0.0;
 
         // Warm-up run to bypass JIT compilation overhead

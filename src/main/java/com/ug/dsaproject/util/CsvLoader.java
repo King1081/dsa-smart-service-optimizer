@@ -6,7 +6,6 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,16 +19,13 @@ import java.util.List;
  */
 public class CsvLoader {
 
-    private static final DateTimeFormatter DT_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
-
     public static List<Location> loadLocations(String path) throws IOException {
         List<Location> result = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(path))) {
             String line = br.readLine(); // skip header
             while ((line = br.readLine()) != null) {
                 if (line.isBlank()) continue;
-                String[] p = line.split(",", -1);
+                String[] p = fields(line, 6);
                 result.add(new Location(
                         p[0], p[1], p[2], p[3],
                         Double.parseDouble(p[4]), Double.parseDouble(p[5])
@@ -45,7 +41,7 @@ public class CsvLoader {
             String line = br.readLine(); // skip header
             while ((line = br.readLine()) != null) {
                 if (line.isBlank()) continue;
-                String[] p = line.split(",", -1);
+                String[] p = fields(line, 6);
                 result.add(new Road(
                         p[0], p[1], p[2],
                         Double.parseDouble(p[3]), Integer.parseInt(p[4]), Double.parseDouble(p[5])
@@ -61,7 +57,7 @@ public class CsvLoader {
             String line = br.readLine(); // skip header
             while ((line = br.readLine()) != null) {
                 if (line.isBlank()) continue;
-                String[] p = line.split(",", -1);
+                String[] p = fields(line, 5);
                 result.add(new Resource(
                         p[0], p[1], p[2], Integer.parseInt(p[3]), p[4]
                 ));
@@ -76,11 +72,11 @@ public class CsvLoader {
             String line = br.readLine(); // skip header
             while ((line = br.readLine()) != null) {
                 if (line.isBlank()) continue;
-                String[] p = line.split(",", -1);
+                String[] p = fields(line, 8);
                 result.add(new ServiceRequest(
                         p[0], p[1], p[2], p[3], Integer.parseInt(p[4]),
-                        LocalDateTime.parse(p[5], DT_FORMAT),
-                        LocalDateTime.parse(p[6], DT_FORMAT),
+                        LocalDateTime.parse(p[5]),
+                        LocalDateTime.parse(p[6]),
                         p[7]
                 ));
             }
@@ -94,7 +90,7 @@ public class CsvLoader {
             String line = br.readLine(); // skip header
             while ((line = br.readLine()) != null) {
                 if (line.isBlank()) continue;
-                String[] p = line.split(",", -1);
+                String[] p = fields(line, 7);
                 result.add(new TeamParameter(
                         p[0], p[1], p[2],
                         Integer.parseInt(p[3]), Double.parseDouble(p[4]),
@@ -103,5 +99,35 @@ public class CsvLoader {
             }
         }
         return result;
+    }
+
+    private static String[] fields(String line, int expectedCount) {
+        List<String> fields = new ArrayList<>();
+        StringBuilder field = new StringBuilder();
+        boolean quoted = false;
+        for (int i = 0; i < line.length(); i++) {
+            char character = line.charAt(i);
+            if (character == '"') {
+                if (quoted && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                    field.append('"');
+                    i++;
+                } else {
+                    quoted = !quoted;
+                }
+            } else if (character == ',' && !quoted) {
+                fields.add(field.toString().trim());
+                field.setLength(0);
+            } else {
+                field.append(character);
+            }
+        }
+        if (quoted) {
+            throw new IllegalArgumentException("unterminated quoted CSV field");
+        }
+        fields.add(field.toString().trim());
+        if (fields.size() != expectedCount) {
+            throw new IllegalArgumentException("expected " + expectedCount + " CSV fields but found " + fields.size());
+        }
+        return fields.toArray(String[]::new);
     }
 }

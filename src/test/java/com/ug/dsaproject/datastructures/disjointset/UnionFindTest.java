@@ -16,7 +16,16 @@ class UnionFindTest {
         assertTrue(uf.connected("L001", "L001"));
     }
 
-    // TODO: union() two sets, connected() returns true afterward
+    @Test
+    void unionConnectsTwoSetsAndRejectsCycles() {
+        UnionFind uf = new UnionFind();
+        uf.makeSet("A");
+        uf.makeSet("B");
+        assertTrue(uf.union("A", "B"));
+        assertTrue(uf.connected("A", "B"));
+        assertFalse(uf.union("A", "B"));
+    }
+
      @Test
     void unionTwoSetsConnectedReturnsTrue() {
         UnionFind uf = new UnionFind();
@@ -26,7 +35,6 @@ class UnionFindTest {
         assertTrue(result);
         assertTrue(uf.connected("L001", "L002"));
     }
-    // TODO: union() on an already-connected pair returns false (cycle detected)
      @Test
     void unionOnAlreadyConnectedPairReturnsFalse() {
         UnionFind uf = new UnionFind();
@@ -36,7 +44,6 @@ class UnionFindTest {
         boolean result = uf.union("L001", "L002");
         assertFalse(result);
     } 
-    // TODO: find() with path compression still returns the correct root
     @Test
     void findWithPathCompressionReturnsCorrectRoot() {
         UnionFind uf = new UnionFind();
