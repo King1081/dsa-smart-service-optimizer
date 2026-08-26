@@ -24,6 +24,14 @@ public class SchemaSetup {
     /** Default DB file, created at project root next to /data. */
     public static final String DEFAULT_DB_PATH = "campus_service_hub.db";
 
+    static {
+        try {
+            Class.forName("org.sqlite.JDBC");
+        } catch (ClassNotFoundException e) {
+            throw new ExceptionInInitializerError("SQLite JDBC driver not found on classpath: " + e.getMessage());
+        }
+    }
+
     private SchemaSetup() {
         // utility class, no instances
     }

@@ -2,6 +2,7 @@ package com.ug.dsaproject;
 
 import java.sql.Connection;
 import java.util.List;
+import java.util.Scanner;
 
 import com.ug.dsaproject.db.DatasetLoader;
 import com.ug.dsaproject.db.SchemaSetup;
@@ -19,6 +20,7 @@ import com.ug.dsaproject.model.TeamParameter;
 import com.ug.dsaproject.util.CsvLoader;
 import com.ug.dsaproject.algorithms.dijkstra.DijkstraShortestPath;
 import com.ug.dsaproject.algorithms.mst.CampusMST;
+import com.ug.dsaproject.benchmark.PerformanceBenchmark;
 
 /**
  * Entry point — demonstrates that the shared dataset loads correctly.
@@ -105,40 +107,104 @@ public class Main {
             history.addLast(r);
         }
 
-        // Demo: Dijkstra shortest path from first location to last (if available)
-        if (!locations.isEmpty()) {
-            String src = locations.get(0).getLocationId();
-            String dst = locations.get(locations.size() - 1).getLocationId();
-            DijkstraShortestPath d = new DijkstraShortestPath();
-            DijkstraShortestPath.Result res = d.run(graph, src, routePenalty);
-            System.out.println("Distance " + src + "->" + dst + " = " + res.distances.getOrDefault(dst, Double.POSITIVE_INFINITY));
-            System.out.println("Path:");
-            for (Location step : d.reconstructPath(graph, res, dst)) {
-                System.out.print(step.getLocationId() + " ");
-            }
-            System.out.println();
-        }
-        
-       
-       // Demo: MST via CampusMST
-        System.out.println("\n--- DISJOINT SET INTEGRATION ---");
-        // 1. Initialize Edith's custom UnionFind instance
-        com.ug.dsaproject.datastructures.disjointset.UnionFind edithUf = new com.ug.dsaproject.datastructures.disjointset.UnionFind();
-        
-        // 2. Load campus locations into your custom tracker
-        for (Location loc : locations) {
-            edithUf.makeSet(loc.getLocationId());
-        }
-        System.out.println("Disjoint Sets registered for " + locations.size() + " locations.");
-        
-        // 3. Independent validation check
-        if (!locations.isEmpty()) {
-            String initialLoc = locations.get(0).getLocationId();
-            System.out.println("Self-connectivity isolation status: " + edithUf.connected(initialLoc, initialLoc));
-        }
+        runMenu(requests, roads, graph, bst, resTable, heap, history, routePenalty);
+    }
 
-        // Demo: MST via CampusMST
+    private static void runMenu(List<ServiceRequest> requests, List<Road> roads,
+            CampusGraph graph, LocationBST bst, ResourceHashTable resTable,
+            UrgentRequestHeap heap, RequestLinkedList history, double routePenalty) {
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            System.out.println("\n=== Ghana Smart Service Operations Optimizer ===");
+            System.out.println("1. View all service requests");
+            System.out.println("2. Dispatch most urgent request (Priority Queue)");
+            System.out.println("3. Find shortest route between two locations (Dijkstra)");
+            System.out.println("4. View minimum-cost campus network (MST)");
+            System.out.println("5. Look up a location (BST)");
+            System.out.println("6. Look up a resource (Hash Table)");
+            System.out.println("7. Run performance benchmark");
+            System.out.println("0. Exit");
+            System.out.print("Choose an option: ");
+
+            if (!scanner.hasNextLine()) {
+                System.out.println("\nNo interactive input detected. Exiting.");
+                return;
+            }
+
+            String choice = scanner.nextLine().trim();
+            try {
+                switch (choice) {
+                    case "1" -> requests.forEach(System.out::println);
+                    case "2" -> dispatch(heap, history);
+                    case "3" -> findRoute(scanner, graph, routePenalty);
+                    case "4" -> showMst(graph, roads);
+                    case "5" -> lookupLocation(scanner, bst);
+                    case "6" -> lookupResource(scanner, resTable);
+                    case "7" -> PerformanceBenchmark.main(new String[0]);
+                    case "0" -> {
+                        System.out.println("Goodbye.");
+                        return;
+                    }
+                    default -> System.out.println("Please choose a number from 0 to 7.");
+                }
+            } catch (IllegalArgumentException | IllegalStateException ex) {
+                System.out.println("Unable to complete that action: " + ex.getMessage());
+            }
+        }
+    }
+
+    private static void dispatch(UrgentRequestHeap heap, RequestLinkedList history) {
+        ServiceRequest request = heap.extractMax();
+        if (request == null) {
+            System.out.println("No pending requests.");
+            return;
+        }
+        request.setStatus("IN_PROGRESS");
+        history.addLast(request);
+        System.out.println("Dispatched: " + request);
+    }
+
+    private static void findRoute(Scanner scanner, CampusGraph graph, double routePenalty) {
+        if (!scanner.hasNextLine()) {
+            throw new IllegalStateException("No input available for route lookup.");
+        }
+        System.out.print("Source location ID: ");
+        String source = scanner.nextLine().trim();
+        if (!scanner.hasNextLine()) {
+            throw new IllegalStateException("No input available for destination route lookup.");
+        }
+        System.out.print("Destination location ID: ");
+        String destination = scanner.nextLine().trim();
+        DijkstraShortestPath dijkstra = new DijkstraShortestPath();
+        DijkstraShortestPath.Result result = dijkstra.run(graph, source, routePenalty);
+        List<Location> path = dijkstra.reconstructPath(graph, result, destination);
+        System.out.println("Distance: " + result.distances.getOrDefault(destination, Double.POSITIVE_INFINITY));
+        System.out.println("Path: " + path.stream().map(Location::getLocationId).toList());
+    }
+
+    private static void showMst(CampusGraph graph, List<Road> roads) {
         CampusMST mst = new CampusMST();
-        System.out.println("MST edges: " + mst.runKruskal(graph, roads).size());
+        List<Road> edges = mst.runKruskal(graph, roads);
+        System.out.println("Edges: " + edges.size());
+        System.out.println("Total effective cost: " + mst.totalWeight(edges));
+        edges.forEach(System.out::println);
+    }
+
+    private static void lookupLocation(Scanner scanner, LocationBST bst) {
+        if (!scanner.hasNextLine()) {
+            throw new IllegalStateException("No input available for location lookup.");
+        }
+        System.out.print("Location ID: ");
+        Location location = bst.find(scanner.nextLine().trim());
+        System.out.println(location == null ? "Location not found." : location);
+    }
+
+    private static void lookupResource(Scanner scanner, ResourceHashTable resTable) {
+        if (!scanner.hasNextLine()) {
+            throw new IllegalStateException("No input available for resource lookup.");
+        }
+        System.out.print("Resource ID: ");
+        Resource resource = resTable.get(scanner.nextLine().trim());
+        System.out.println(resource == null ? "Resource not found." : resource);
     }
 }
