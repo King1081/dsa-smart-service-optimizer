@@ -1,7 +1,10 @@
 package com.ug.dsaproject;
 
+import java.sql.Connection;
 import java.util.List;
 
+import com.ug.dsaproject.db.DatasetLoader;
+import com.ug.dsaproject.db.SchemaSetup;
 import com.ug.dsaproject.datastructures.bst.LocationBST;
 import com.ug.dsaproject.datastructures.graph.CampusGraph;
 import com.ug.dsaproject.datastructures.hashtable.ResourceHashTable;
@@ -39,6 +42,28 @@ public class Main {
         System.out.println("Service requests loaded: " + requests.size());
         System.out.println("Team parameters loaded: " + params.size());
 
+        try (Connection conn = SchemaSetup.connect()) {
+            SchemaSetup.createTables(conn);
+            DatasetLoader.insertLocations(conn, locations);
+            DatasetLoader.insertRoads(conn, roads);
+            DatasetLoader.insertResources(conn, resources);
+            DatasetLoader.insertServiceRequests(conn, requests);
+            DatasetLoader.insertTeamParameters(conn, params);
+
+            locations = DatasetLoader.loadLocationsFromDb(conn);
+            roads = DatasetLoader.loadRoadsFromDb(conn);
+            resources = DatasetLoader.loadResourcesFromDb(conn);
+            requests = DatasetLoader.loadServiceRequestsFromDb(conn);
+            params = DatasetLoader.loadTeamParametersFromDb(conn);
+
+            System.out.println("Database initialized: " + SchemaSetup.DEFAULT_DB_PATH);
+            System.out.println("Database rows loaded: locations=" + locations.size()
+                    + ", roads=" + roads.size()
+                    + ", resources=" + resources.size()
+                    + ", service_requests=" + requests.size()
+                    + ", team_parameters=" + params.size());
+        }
+
         CampusGraph graph = new CampusGraph();
         for (Location loc : locations) {
             graph.addVertex(loc.getLocationId());
@@ -63,6 +88,7 @@ public class Main {
         int priorityWeight = mine == null ? 5 : mine.getPriorityWeight();
         int hashSize = mine == null ? 101 : mine.getHashTableSize();
         double routePenalty = mine == null ? 1.0 : mine.getRoutePenaltyFactor();
+        System.out.println("Demo settings: priorityWeight=" + priorityWeight + ", hashSize=" + hashSize + ", routePenalty=" + routePenalty);
 
         // Build ResourceHashTable and load resources
         ResourceHashTable resTable = new ResourceHashTable(hashSize);
